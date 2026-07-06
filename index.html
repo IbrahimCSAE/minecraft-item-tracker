@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Item Collection — bob world</title>
+<link rel="icon" href="icons/wiki/Invicon_Chest.gif">
+<style>
+:root{--bg:#141619;--card:#1f2327;--card2:#262b30;--tx:#e8eaed;--mut:#9aa3ab;--grn:#3fb950;--red:#e5534b;--acc:#d7b843}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font:14px/1.45 'Segoe UI',system-ui,sans-serif;padding:16px 16px 40px}
+.masthead{max-width:1180px;margin:0 auto}
+header{max-width:1180px;margin:0 auto 12px;position:sticky;top:0;z-index:10;background:var(--bg);padding:8px 0 10px;box-shadow:0 6px 12px -6px #000c}
+h1{font-size:20px;letter-spacing:.3px}h1 span{color:var(--acc)}
+.sub{color:var(--mut);font-size:12.5px;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 10px}
+.stat{background:var(--card);border:1px solid #2d333a;border-radius:10px;padding:10px 14px;text-align:center}
+.stat b{display:block;font-size:24px;font-weight:700;letter-spacing:.5px}
+.stat span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
+.stat.g b{color:var(--grn)} .stat.r b{color:var(--red)} .stat.y b{color:var(--acc)}
+.progress{margin:2px 0 4px;background:#22262b;border-radius:8px;height:16px;overflow:hidden;position:relative}
+.progress i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#2ea043,#3fb950);transition:width .3s}
+.progress b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:600;color:#fff;text-shadow:0 1px 2px #0009}
+.bar{display:flex;gap:8px;margin:12px 0 4px;flex-wrap:wrap;align-items:center}
+input.search{flex:1;min-width:200px;background:#1b1f23;border:1px solid #30363d;border-radius:8px;color:var(--tx);padding:8px 12px;font-size:14px;outline:none}
+input.search:focus{border-color:#58a6ff}
+.chip{background:#1b1f23;border:1px solid #30363d;color:var(--mut);border-radius:20px;padding:7px 14px;font-size:12.5px;cursor:pointer}
+.chip.on{background:#238636;border-color:#2ea043;color:#fff}
+.chip.sort{margin-left:auto}
+.grid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px}
+.card{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid #2d333a;border-radius:10px;padding:8px 10px;cursor:pointer;user-select:none}
+.card:hover{background:var(--card2)}
+.card img{width:32px;height:32px;image-rendering:pixelated;flex:none;object-fit:contain}
+.card .noimg{width:32px;height:32px;flex:none;border:1px dashed #444c56;border-radius:6px}
+.meta{min-width:0;flex:1}.nm{display:block;font-size:13px;overflow-wrap:break-word}
+.wk{font-size:10.5px;color:var(--mut);text-decoration:none}.wk:hover{color:#58a6ff;text-decoration:underline}
+.st{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid #444c56;background:transparent;cursor:pointer;position:relative;padding:0}
+.card.s1{border-color:#2ea04366;background:#16211a}
+.card.s1 .st{border-color:var(--grn);background:var(--grn)}
+.card.s1 .st::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700}
+.card.s2{border-color:#e5534b55;background:#211717;opacity:.75}
+.card.s2 .st{border-color:var(--red);background:var(--red)}
+.card.s2 .st::after{content:'✕';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700}
+.card.s2 img{filter:grayscale(.6)}
+footer{max-width:1180px;margin:16px auto 0;color:var(--mut);font-size:11.5px}
+#toast{position:fixed;bottom:14px;right:14px;background:#e5534b;color:#fff;padding:8px 14px;border-radius:8px;font-size:12.5px;display:none}
+.pb{flex:none;font-size:10.5px;font-weight:700;color:var(--acc);background:#2a2417;border:1px solid #4d3f1c;border-radius:10px;padding:2px 7px;cursor:pointer}
+.pb.dim{color:var(--mut);background:#20242a;border-color:#30363d;font-weight:600}
+#pop{position:fixed;z-index:50;background:#161b22;border:1px solid #30363d;border-radius:10px;padding:6px;min-width:240px;max-width:330px;max-height:330px;overflow-y:auto;box-shadow:0 8px 24px #000a;display:none}
+.pop-row{display:flex;align-items:center;gap:8px;padding:5px 7px;border-radius:7px;cursor:pointer;user-select:none}
+.pop-row:hover{background:#21262d}
+.pop-row img{width:22px;height:22px;image-rendering:pixelated;flex:none;object-fit:contain}
+.pop-row .pnm{flex:1;font-size:12.5px;overflow-wrap:break-word;min-width:0}
+.pop-row .pst{flex:none;width:17px;height:17px;border-radius:5px;border:2px solid #444c56;font-size:11px;line-height:14px;text-align:center;color:#fff;font-weight:700}
+.pop-row.s1 .pst{background:var(--grn);border-color:var(--grn)}
+.pop-row.s2 .pst{background:var(--red);border-color:var(--red)}
+.pop-row.s2 .pnm{color:var(--mut)}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="masthead">
+  <div class="sub">Minecraft 26.2 · <span id="totalSub"></span> items · progress saves in your browser (localStorage) — use Export for backups</div>
+</div>
+<header>
+  <div class="stats">
+    <div class="stat g"><b id="nObt">0</b><span>Obtained</span></div>
+    <div class="stat y"><b id="nRem">0</b><span>Remaining</span></div>
+    <div class="stat r"><b id="nUno">0</b><span>Unobtainable</span></div>
+    <div class="stat"><b id="nTot">0</b><span>Total</span></div>
+  </div>
+  <div class="progress"><i id="pbar"></i><b id="ptxt"></b></div>
+  <div class="bar">
+    <input id="q" class="search" placeholder="Search items…  (press / to focus)">
+    <button class="chip on" data-f="all">All</button>
+    <button class="chip" data-f="rem">Remaining</button>
+    <button class="chip" data-f="obt">Obtained</button>
+    <button class="chip" data-f="uno">Unobtainable</button>
+    <button class="chip" id="modeBtn" title="collapse level/variant families into single cards">Mode: all variants</button>
+    <button class="chip sort" id="sortBtn" title="toggle sort">Sort: game order</button>
+    <button class="chip" id="expBtn" title="download your progress as a file">Export</button>
+    <button class="chip" id="impBtn" title="restore progress from an exported file">Import</button>
+    <input id="impFile" type="file" accept=".json,application/json" style="display:none">
+  </div>
+</header>
+<div class="grid" id="grid"></div>
+<footer>Click a card to cycle: unobtained → <b style="color:#3fb950">obtained ✓</b> → <b style="color:#e5534b">unobtainable ✕</b> → unobtained · Names link to minecraft.wiki · Data generated from the Minecraft 26.2 registry · Item names/icons © Mojang, sourced via <a href="https://minecraft.wiki" style="color:inherit">minecraft.wiki</a> · Not affiliated with Mojang or Microsoft</footer>
+<div id="toast">⚠ could not save — your browser is blocking localStorage</div>
+<script>
+let ITEMS=[], STATE={}, GROUPS=[], filter='all', sortAZ=false, q='';
+const URLP = new URLSearchParams(location.search);
+let compact = (URLP.get('mode')==='compact') || (URLP.get('mode')!=='full' && localStorage.getItem('trackerMode')==='compact');
+if(URLP.get('q')){ q = URLP.get('q'); addEventListener('DOMContentLoaded',()=>{ $('#q').value=q; }); }
+const $=s=>document.querySelector(s);
+
+async function boot(){
+  ITEMS = await fetch('items.json').then(r=>r.json());
+  try { STATE = JSON.parse(localStorage.getItem('itemTrackerState')) || {}; } catch { STATE = {}; }
+  // build compact groups (order = first member's position)
+  const gm=new Map();
+  for(const it of ITEMS){
+    const g = it.g || it.id;
+    if(!gm.has(g)) gm.set(g,{ id:g, name: it.gn || it.name, icon: it.icon, wiki: it.wiki, members:[] });
+    gm.get(g).members.push(it);
+  }
+  GROUPS=[...gm.values()];
+  localStorage.setItem('trackerMode', compact?'compact':'full');
+  syncModeBtn(); render(); counts();
+}
+function stOf(id){ return STATE[id]||0; }
+function groupState(gr){
+  let s1=0,s2=0;
+  for(const m of gr.members){ const s=stOf(m.id); if(s===1)s1++; else if(s===2)s2++; }
+  const n=gr.members.length;
+  return { st: (s1===n)?1:(s2===n)?2:0, done:s1, red:s2, n };
+}
+function syncModeBtn(){ $('#modeBtn').textContent = compact ? 'Mode: compact' : 'Mode: all variants'; $('#modeBtn').classList.toggle('on', compact); }
+
+function counts(){
+  let tot,obt,uno;
+  if(compact){
+    tot=GROUPS.length; obt=0; uno=0;
+    for(const gr of GROUPS){ const s=groupState(gr).st; if(s===1)obt++; else if(s===2)uno++; }
+  } else {
+    tot=ITEMS.length; obt=0; uno=0;
+    for(const it of ITEMS){ const s=stOf(it.id); if(s===1)obt++; else if(s===2)uno++; }
+  }
+  const obtainable=tot-uno, rem=obtainable-obt;
+  $('#nObt').textContent=obt.toLocaleString();
+  $('#nRem').textContent=rem.toLocaleString();
+  $('#nUno').textContent=uno.toLocaleString();
+  $('#nTot').textContent=tot.toLocaleString();
+  $('#totalSub').textContent=tot.toLocaleString();
+  const pct=obtainable?Math.round(obt/obtainable*1000)/10:0;
+  $('#pbar').style.width=pct+'%';
+  $('#ptxt').textContent=`${obt.toLocaleString()} / ${obtainable.toLocaleString()} obtainable collected — ${pct}%`;
+  document.title=`${obt}/${obtainable} · Item Collection`;
+}
+
+function render(){
+  const grid=$('#grid'); grid.innerHTML='';
+  const ql=q.toLowerCase();
+  const frag=document.createDocumentFragment();
+  if(compact){
+    let list=GROUPS;
+    if(sortAZ) list=[...GROUPS].sort((a,b)=>a.name.localeCompare(b.name));
+    for(const gr of list){
+      const gs=groupState(gr);
+      if(filter==='rem'&&gs.st!==0)continue;
+      if(filter==='obt'&&gs.st!==1)continue;
+      if(filter==='uno'&&gs.st!==2)continue;
+      if(ql && !gr.name.toLowerCase().includes(ql) && !gr.members.some(m=>m.name.toLowerCase().includes(ql)||m.id.includes(ql)))continue;
+      const d=document.createElement('div');
+      d.className='card'+(gs.st?' s'+gs.st:''); d.dataset.g=gr.id;
+      const badge = (gr.members.length>1 && (gs.done+gs.red)>0 && gs.st===0)
+        ? `<span class="pb">${gs.done+gs.red}/${gs.n}</span>` : (gr.members.length>1 ? `<span class="pb dim">×${gs.n}</span>` : '');
+      d.innerHTML=`<button class="st" aria-label="state"></button>`+
+        (gr.icon?`<img loading="lazy" src="${gr.icon}" alt="">`:`<div class="noimg"></div>`)+
+        `<div class="meta"><span class="nm">${gr.name}</span>`+
+        (gr.wiki?`<a class="wk" href="${gr.wiki}" target="_blank" rel="noopener">wiki ↗</a>`:``)+`</div>`+badge;
+      frag.appendChild(d);
+    }
+  } else {
+    let list=ITEMS;
+    if(sortAZ) list=[...ITEMS].sort((a,b)=>a.name.localeCompare(b.name));
+    for(const it of list){
+      const s=stOf(it.id);
+      if(filter==='rem'&&s!==0)continue;
+      if(filter==='obt'&&s!==1)continue;
+      if(filter==='uno'&&s!==2)continue;
+      if(ql && !it.name.toLowerCase().includes(ql) && !it.id.includes(ql))continue;
+      const d=document.createElement('div');
+      d.className='card'+(s?' s'+s:''); d.dataset.id=it.id;
+      d.innerHTML=`<button class="st" aria-label="state"></button>`+
+        (it.icon?`<img loading="lazy" src="${it.icon}" alt="">`:`<div class="noimg"></div>`)+
+        `<div class="meta"><span class="nm">${it.name}</span>`+
+        (it.wiki?`<a class="wk" href="${it.wiki}" target="_blank" rel="noopener">wiki ↗</a>`:``)+`</div>`;
+      frag.appendChild(d);
+    }
+  }
+  grid.appendChild(frag);
+}
+
+$('#grid').addEventListener('click',e=>{
+  const a=e.target.closest('a'); if(a) return;           // let wiki links work
+  const card=e.target.closest('.card'); if(!card) return;
+  // badge tap opens the member popover instead of cycling the whole family (touch devices)
+  if(compact && e.target.closest('.pb') && card.dataset.g){
+    const gr=GROUPS.find(g=>g.id===card.dataset.g);
+    if(gr && gr.members.length>1){ openPop(gr, e.target.closest('.pb')); return; }
+  }
+  if(compact && card.dataset.g){
+    const gr=GROUPS.find(g=>g.id===card.dataset.g); if(!gr) return;
+    const next=(groupState(gr).st+1)%3;
+    for(const m of gr.members){
+      if(next===0) delete STATE[m.id]; else STATE[m.id]=next;
+      push(m.id,next);
+    }
+    card.className='card'+(next?' s'+next:'');
+    counts();
+    if(filter!=='all') render(); else render();          // re-render to refresh badges
+    return;
+  }
+  const id=card.dataset.id;
+  const next=(stOf(id)+1)%3;
+  if(next===0) delete STATE[id]; else STATE[id]=next;
+  card.className='card'+(next?' s'+next:'');
+  counts(); push(id,next);
+  if(filter!=='all') render();                            // card may leave the filter
+});
+$('#modeBtn').onclick=()=>{ compact=!compact; localStorage.setItem('trackerMode', compact?'compact':'full'); syncModeBtn(); render(); counts(); closePop(); };
+
+// ---- family popover: hover (or tap) the ×N / k/n badge to view + toggle members ----
+const pop=document.createElement('div'); pop.id='pop'; document.body.appendChild(pop);
+let popGroup=null, popTimer=null;
+function popRow(m){
+  const s=stOf(m.id);
+  return `<div class="pop-row${s?' s'+s:''}" data-id="${m.id}">`+
+    (m.icon?`<img loading="lazy" src="${m.icon}" alt="">`:`<div class="noimg" style="width:22px;height:22px"></div>`)+
+    `<span class="pnm">${m.name}</span><span class="pst">${s===1?'✓':s===2?'✕':''}</span></div>`;
+}
+function openPop(gr, anchor){
+  popGroup=gr; clearTimeout(popTimer);
+  pop.innerHTML=gr.members.map(popRow).join('');
+  pop.style.display='block';
+  const r=anchor.getBoundingClientRect(), pw=pop.offsetWidth, ph=pop.offsetHeight;
+  let x=Math.max(8, Math.min(r.left, innerWidth-pw-8));
+  let y=r.bottom+6;
+  if(y+ph>innerHeight-8) y=Math.max(8, r.top-ph-6);
+  pop.style.left=x+'px'; pop.style.top=y+'px';
+}
+function closePop(){ pop.style.display='none'; popGroup=null; }
+function scheduleClose(){ clearTimeout(popTimer); popTimer=setTimeout(closePop,250); }
+function refreshFamilyCard(gr){
+  const card=document.querySelector(`.card[data-g="${CSS.escape(gr.id)}"]`); if(!card) return;
+  const gs=groupState(gr);
+  card.className='card'+(gs.st?' s'+gs.st:'');
+  const badge=card.querySelector('.pb');
+  if(badge){
+    if((gs.done+gs.red)>0 && gs.st===0){ badge.className='pb'; badge.textContent=`${gs.done+gs.red}/${gs.n}`; }
+    else { badge.className='pb dim'; badge.textContent=`×${gs.n}`; }
+  }
+}
+$('#grid').addEventListener('mouseover',e=>{
+  const b=e.target.closest('.pb'); if(!b||!compact) return;
+  const card=b.closest('.card'); if(!card||!card.dataset.g) return;
+  const gr=GROUPS.find(g=>g.id===card.dataset.g);
+  if(gr && gr.members.length>1) openPop(gr,b);
+});
+$('#grid').addEventListener('mouseout',e=>{ if(e.target.closest('.pb')) scheduleClose(); });
+pop.addEventListener('mouseenter',()=>clearTimeout(popTimer));
+pop.addEventListener('mouseleave',scheduleClose);
+pop.addEventListener('click',e=>{
+  const row=e.target.closest('.pop-row'); if(!row||!popGroup) return;
+  const id=row.dataset.id, next=(stOf(id)+1)%3;
+  if(next===0) delete STATE[id]; else STATE[id]=next;
+  push(id,next);
+  row.className='pop-row'+(next?' s'+next:'');
+  row.querySelector('.pst').textContent=next===1?'✓':next===2?'✕':'';
+  refreshFamilyCard(popGroup); counts();
+});
+addEventListener('scroll',closePop,{passive:true});
+addEventListener('resize',closePop);
+document.addEventListener('click',e=>{ if(pop.style.display==='block' && !e.target.closest('#pop') && !e.target.closest('.pb')) closePop(); });
+
+let failNote=$('#toast');
+function push(){
+  try{ localStorage.setItem('itemTrackerState', JSON.stringify(STATE)); failNote.style.display='none'; }
+  catch{ failNote.style.display='block'; }
+}
+
+document.querySelectorAll('.chip[data-f]').forEach(c=>c.onclick=()=>{
+  document.querySelectorAll('.chip[data-f]').forEach(x=>x.classList.remove('on'));
+  c.classList.add('on'); filter=c.dataset.f; render();
+});
+$('#sortBtn').onclick=()=>{ sortAZ=!sortAZ; $('#sortBtn').textContent='Sort: '+(sortAZ?'A–Z':'game order'); render(); };
+let qt; $('#q').addEventListener('input',e=>{ clearTimeout(qt); qt=setTimeout(()=>{ q=e.target.value; render(); },120); });
+document.addEventListener('keydown',e=>{ if(e.key==='/'&&document.activeElement!==$('#q')){ e.preventDefault(); $('#q').focus(); } });
+// re-sync when returning to the tab (multi-device)
+document.addEventListener('visibilitychange',async()=>{
+  if(document.visibilityState==='visible'){
+    try{ STATE=JSON.parse(localStorage.getItem('itemTrackerState'))||{}; render(); counts(); }catch{}
+  }
+});
+$('#expBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(STATE)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='item-tracker-progress.json';
+  a.click(); URL.revokeObjectURL(a.href);
+};
+$('#impBtn').onclick=()=>$('#impFile').click();
+$('#impFile').addEventListener('change',async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{
+    const data=JSON.parse(await f.text());
+    if(typeof data!=='object'||Array.isArray(data)) throw 0;
+    const clean={};
+    for(const [k,v] of Object.entries(data)) if(typeof k==='string' && (v===1||v===2)) clean[k]=v;
+    STATE=clean; push(); render(); counts();
+  }catch{ alert('That file does not look like an exported progress file.'); }
+  e.target.value='';
+});
+boot();
+</script>
+</body>
+</html>
